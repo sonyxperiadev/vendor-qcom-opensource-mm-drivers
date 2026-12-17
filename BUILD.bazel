@@ -16,9 +16,25 @@ ddk_headers(
     name = "mm_drivers_headers",
     hdrs = [
         ":mm_drivers_configs",
-        "//vendor/qcom/opensource/mm-drivers/hw_fence:hw_fence_headers",
-        "//vendor/qcom/opensource/mm-drivers/sync_fence:sync_fence_uapi_headers",
-        "//vendor/qcom/opensource/mm-drivers/msm_ext_display:msm_ext_display_headers",
-        "//vendor/qcom/opensource/mm-drivers/sync_fence:sync_fence_headers",
+        "//modules/mm/hw_fence:hw_fence_headers",
+        "//modules/mm/sync_fence:sync_fence_uapi_headers",
+        "//modules/mm/msm_ext_display:msm_ext_display_headers",
+        "//modules/mm/sync_fence:sync_fence_headers",
     ],
 )
+
+load("//build:somc.bzl", "get_all_variants")
+
+# All modules of each variant, e.g. for the ext_modules of the Sony kernels
+# (msm-kernel/somc); hardware fences on kalama, pineapple and waipio
+# (synx needs msm_hw_fence there), not on parrot.
+[
+    filegroup(
+        name = "{}_{}_mm".format(t, v),
+        srcs = [
+            "//modules/mm/sync_fence:{}_{}_sync_fence".format(t, v),
+            "//modules/mm/msm_ext_display:{}_{}_msm_ext_display".format(t, v),
+        ] + (["//modules/mm/hw_fence:{}_{}_msm_hw_fence".format(t, v)] if t in ["kalama", "pineapple", "waipio"] else []),
+    )
+    for (t, v) in get_all_variants()
+]

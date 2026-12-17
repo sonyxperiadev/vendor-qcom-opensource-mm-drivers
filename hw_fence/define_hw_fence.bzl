@@ -1,10 +1,10 @@
 load("//build/kernel/kleaf:kernel.bzl", "ddk_module", "ddk_submodule")
 load("//build/bazel_common_rules/dist:dist.bzl", "copy_to_dist_dir")
-load("//msm-kernel:target_variants.bzl", "get_all_variants")
+load("//build:somc.bzl", "get_all_variants", "KERNEL")
 
 def _define_module(target, variant):
     tv = "{}_{}".format(target, variant)
-    if target in [ "pineapple" ]:
+    if target in [ "kalama", "pineapple", "waipio" ]:
         target_config = "defconfig"
     else:
         target_config = "{}_defconfig".format(target)
@@ -33,11 +33,11 @@ def _define_module(target, variant):
             },
         },
         deps = [
-            "//msm-kernel:all_headers",
-            "//vendor/qcom/opensource/synx-kernel:synx_headers",
-            "//vendor/qcom/opensource/mm-drivers:mm_drivers_headers",
+            KERNEL + ":all_headers",
+            "//modules/synx:synx_headers",
+            "//modules/mm:mm_drivers_headers",
         ],
-        kernel_build = "//msm-kernel:{}".format(tv),
+        kernel_build = "{}:{}".format(KERNEL, tv),
     )
 
     copy_to_dist_dir(
